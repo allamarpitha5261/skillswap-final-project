@@ -139,6 +139,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
             </form>
 
+            {% if config.GOOGLE_LOGIN_ENABLED %}
             <div class="divider">
                 OR
             </div>
@@ -151,6 +152,7 @@ class="google-btn">
                 Continue with Google
 
             </a>
+            {% endif %}
 
             <div class="signup-link">
 
