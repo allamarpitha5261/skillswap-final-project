@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: skillswap-final-project
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: skillswap final project
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m database.init_db && python create_db.py && gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
