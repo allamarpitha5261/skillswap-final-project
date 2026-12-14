@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Browse Students | SkillSwap</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/browse.css') }}">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/navbar.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+{% include 'components/navbar.html' %}
+
+<section class="browse-container">
+
+    <h1>Discover Students</h1>
+
+    <p>
+        Find students who can teach skills you want
+        to learn and start exchanging knowledge.
+    </p>
+
+    <form class="search-box" method="GET">
+
+    <input
+        type="text"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search by skill, name or username...">
+
+    <button type="submit">
+
+        <i class="fas fa-search"></i>
+
+        Search
+
+    </button>
+
+</form>
+
+    <div class="students-grid">
+
+{% for user in users %}
+
+<div class="student-card">
+
+    <img src="https://i.pravatar.cc/150?img={{ user[0] }}">
+
+    <h3>{{ user[1] }}</h3>
+
+    <span>@{{ user[2] }}</span>
+
+    <p>{{ user[5] }}</p>
+
+    <div class="skills">
+
+        <h4>Teaches</h4>
+
+        <div class="tags">
+
+            <span>{{ user[3] }}</span>
+
+        </div>
+
+        <h4>Learns</h4>
+
+        <div class="tags learn">
+
+            <span>{{ user[4] }}</span>
+
+        </div>
+
+    </div>
+
+    <button class="connect-btn">
+        Connect
+    </button>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</section>
+
+</body>
+</html>

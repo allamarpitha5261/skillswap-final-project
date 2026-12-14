@@ -1,0 +1,122 @@
+body{
+    background:#020d33;
+    font-family:'Poppins',sans-serif;
+}
+
+.main-content{
+    margin-left:280px;
+    padding:40px;
+}
+
+.page-header h1{
+    color:white;
+    font-size:48px;
+    font-weight:800;
+}
+
+.page-header p{
+    color:#94a3b8;
+    margin-top:10px;
+}
+
+.calendar-layout{
+    display:grid;
+    grid-template-columns:350px 1fr;
+    gap:25px;
+    margin-top:30px;
+}
+
+.add-event-card,
+.events-card{
+
+    background:#091633;
+
+    border:1px solid rgba(56,189,248,.12);
+
+    border-radius:22px;
+
+    padding:25px;
+}
+
+.add-event-card h2,
+.events-card h2{
+    color:white;
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    margin-top:20px;
+}
+
+input{
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#132548;
+
+    color:white;
+}
+
+button{
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#2563eb;
+
+    color:white;
+
+    cursor:pointer;
+}
+
+.event-item{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    background:#132548;
+
+    padding:18px;
+
+    border-radius:15px;
+
+    margin-top:15px;
+}
+
+.event-item h3{
+    color:white;
+}
+
+.event-item p{
+    color:#94a3b8;
+}
+
+.delete-btn{
+
+    color:#ef4444;
+
+    font-size:18px;
+
+    text-decoration:none;
+}
+
+.empty{
+
+    color:#94a3b8;
+
+    text-align:center;
+
+    padding:40px;
+}

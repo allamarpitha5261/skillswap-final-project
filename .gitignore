@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.db
+.venv/
+__pycache__/
+*.py[cod]
+.vscode/
+uploads/*
+!uploads/.gitkeep
+skillswap final project/uploads/
+skillswap final project/uploads/*
