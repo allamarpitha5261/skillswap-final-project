@@ -1,6 +1,8 @@
 import sqlite3
 import os
+import hmac
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash, generate_password_hash
 from dotenv import load_dotenv
 from authlib.integrations.flask_client import OAuth
 from flask import (
@@ -10,7 +12,8 @@ from flask import (
     redirect,
     url_for,
     session,
-    send_from_directory
+    send_from_directory,
+    abort
 )
 from database.db import get_connection
 app = Flask(__name__)
@@ -35,8 +38,44 @@ google = oauth.register(
     }
 
 )
-app.secret_key = os.getenv("SECRET_KEY")
-app.secret_key = "skillswap_secret_key_2026"
+app.secret_key = os.getenv("SECRET_KEY") or os.urandom(32)
+app.config["GOOGLE_LOGIN_ENABLED"] = bool(
+    os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET")
+)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.getenv("RENDER")),
+)
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+DEVELOPMENT_ENDPOINTS = {
+    "users",
+    "check_notifications",
+    "check_tracks",
+    "check_user_skills",
+    "generate_tracks",
+    "clear_tracks",
+    "rebuild_tracks",
+}
+
+@app.before_request
+def block_development_endpoints():
+    if request.endpoint in DEVELOPMENT_ENDPOINTS:
+        abort(404)
+
+
+def verify_password(stored_password, candidate):
+    if not isinstance(stored_password, str):
+        return False, False
+    try:
+        if check_password_hash(stored_password, candidate):
+            return True, False
+    except (TypeError, ValueError):
+        pass
+    if stored_password != "google_login" and hmac.compare_digest(stored_password, candidate):
+        return True, True
+    return False, False
 @app.route('/')
 def home():
     return render_template('home/index.html')
@@ -94,7 +133,7 @@ def contact():
         email = request.form['email']
         message = request.form['message']
 
-        print(name, email, message)
+        # Acknowledge the form without logging personal contact details.
 
         return render_template(
             'home/contact.html',
@@ -119,14 +158,26 @@ def login():
         user = conn.execute(
             """
             SELECT * FROM users
-            WHERE email=? AND password=?
+            WHERE email=?
             """,
-            (email,password)
+            (email,)
         ).fetchone()
 
         conn.close()
 
-        if user:
+        password_valid, upgrade_legacy = verify_password(
+            user["password"], password
+        ) if user else (False, False)
+
+        if user and password_valid:
+            if upgrade_legacy:
+                conn = get_connection()
+                conn.execute(
+                    "UPDATE users SET password=? WHERE id=?",
+                    (generate_password_hash(password), user["id"])
+                )
+                conn.commit()
+                conn.close()
 
             session['user_id'] = user['id']
             session['name'] = user['name']
@@ -158,7 +209,7 @@ def signup():
                 (name,email,password)
                 VALUES(?,?,?)
                 """,
-                (name,email,password)
+                (name,email,generate_password_hash(password))
             )
 
             conn.commit()
@@ -346,6 +397,9 @@ def users():
 @app.route('/google-login')
 def google_login():
 
+    if not app.config["GOOGLE_LOGIN_ENABLED"]:
+        return redirect(url_for("login"))
+
     redirect_uri = url_for(
         'google_authorized',
         _external=True
@@ -356,6 +410,9 @@ def google_login():
     )
 @app.route('/google-authorized')
 def google_authorized():
+
+    if not app.config["GOOGLE_LOGIN_ENABLED"]:
+        return redirect(url_for("login"))
 
     token = google.authorize_access_token()
 
@@ -1300,6 +1357,9 @@ def upload_file(user_id):
 @app.route('/uploads/<path:filename>')
 def uploaded_file(filename):
 
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
     return send_from_directory(
         'uploads',
         filename,
@@ -1307,6 +1367,9 @@ def uploaded_file(filename):
     )
 @app.route('/download/<path:filename>')
 def download_file(filename):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
 
     return send_from_directory(
         'uploads',
